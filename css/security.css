@@ -119,3 +119,6 @@ margin: 0 auto; /* 使用 auto 使圖片水平置中 */
     max-width: 1300px;
   }
 }
+
+/* h1 取代原 h2 後，維持原本的上下間距 */
+:where(h1[class$="_title"]) { margin-block: 0.83em; }

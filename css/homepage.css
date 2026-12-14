@@ -244,71 +244,112 @@ html, body {
         display: none;
       }
       
+    /* ── 手機版輪播：scroll-snap 原生滑動 + 可見箭頭 + 圓點指示 ── */
     .carousel-container {
+        --slide-w: min(300px, 80vw);
         display: block;
-        width: 100%;
-        max-width: 800px;
-        margin: auto;
-        overflow: hidden;
+        width: calc(var(--slide-w) + 32px);   /* 卡片 + 左右各 16px 羽化區，只露出正中間那一張 */
+        margin: 0 auto;
         position: relative;
-      }
-      
-      .carousel-inner {
+    }
+
+    .carousel-inner {
+        position: relative;
         display: flex;
-        transition: transform 0.5s ease;
-      }
-      
-      .carousel-slide {
-        min-width: 100%;
+        gap: 24px;   /* 大於羽化區，旁邊的卡片不會露出來 */
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 8px 16px 12px;
+        /* 左右邊緣羽化：陰影柔和淡出 */
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+    }
+    .carousel-inner::-webkit-scrollbar { display: none; }
+    .carousel-inner:focus-visible { outline: 3px solid var(--main-bg-color); outline-offset: -3px; }
+
+    .carousel-slide {
+        flex: 0 0 var(--slide-w);
+        width: var(--slide-w);
+        margin-bottom: 0;
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        /* 若需要調整卡片間距，可在這裡加 padding 或 margin */
-      }
-      
-      .carousel-slide img {
+    }
+    .carousel-slide img {
         width: 100%;
-        max-width: 350px;  /* 限制卡片內容寬度 */
         height: 200px;
+        object-fit: cover;
         display: block;
-      }
-      .carousel-slide h3 {
-        display: flex;
-        justify-content: center;
-        font-size: 1.2rem;
-        width: 400px;
-      }
-        .carousel-slide p {
-            display: flex;
-            justify-content: center;
-            font-size: 0.9rem;
-            width: 400px;
-        }
+    }
+    .slide-info { text-align: center; }
+    .carousel-slide h3 { font-size: 1.2rem; margin-bottom: 10px; }
+    .carousel-slide p  { font-size: 0.9rem; }
 
-      
-
-      
-      /* 左右按鈕 */
-      .carousel-button {
+    /* 左右箭頭：看得見、好點（44px） */
+    .carousel-button {
         position: absolute;
-        top: 47%;
-        width: 30%;
-        height: 90%;
+        top: 112px;
         transform: translateY(-50%);
-        background: rgba(0, 255, 255, 0);
-        color: rgba(0, 0, 0, 0);
+        width: 44px;
+        height: 44px;
+        padding: 0;
         border: none;
-        font-size: 24px;
-        padding: 10px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.92);
+        color: #333;
+        font-size: 20px;
+        line-height: 44px;
+        text-align: center;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
         cursor: pointer;
         z-index: 10;
-      }
-      .carousel-button.prev {
-        left: 10px;
-      }
-      .carousel-button.next {
-        right: 10px;
-      }
+        -webkit-tap-highlight-color: transparent;
+    }
+    .carousel-button:active { transform: translateY(-50%) scale(0.94); }
+    .carousel-button:focus-visible { outline: 3px solid var(--main-bg-color); outline-offset: 2px; }
+    .carousel-button.prev { left: 22px; }
+    .carousel-button.next { right: 22px; }
+
+    /* 圓點指示器：目前第幾張、可直接點選 */
+    .carousel-dots {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .carousel-dot {
+        width: 32px;
+        height: 44px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+        position: relative;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .carousel-dot::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 10px;
+        height: 10px;
+        border-radius: 5px;
+        background: #c5ccd8;
+        transform: translate(-50%, -50%);
+        transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .carousel-dot[aria-current="true"]::before {
+        width: 24px;
+        background: var(--main-bg-color);
+    }
+    .carousel-dot:focus-visible { outline: 3px solid var(--main-bg-color); outline-offset: -4px; }
+    @media (prefers-reduced-motion: reduce) {
+        .carousel-dot::before { transition: none; }
+    }
     .contact-button {
         font-size: 16px;
     }

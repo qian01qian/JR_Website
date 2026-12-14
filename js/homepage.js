@@ -1,99 +1,101 @@
-// 取得必要的 DOM 元素
-const carouselInner = document.querySelector('.carousel-inner');
-const slides = document.querySelectorAll('.carousel-slide');
-const prevBtn = document.querySelector('.carousel-button.prev');
-const nextBtn = document.querySelector('.carousel-button.next');
+// 手機版首頁輪播：原生 scroll-snap 滑動 + 箭頭 + 圓點 + 自動播放（碰觸後即停止）
+(() => {
+  const container = document.querySelector('.carousel-container');
+  if (!container) return;
 
-let currentIndex = 0;
-const slideCount = slides.length; // 這裡包含複製的第一張
-const actualSlideCount = slideCount - 1; // 原本的幻燈片數量（8 張）
+  const track = container.querySelector('.carousel-inner');
+  const slides = Array.from(track.querySelectorAll('.carousel-slide'));
+  const prevBtn = container.querySelector('.carousel-button.prev');
+  const nextBtn = container.querySelector('.carousel-button.next');
+  const dotsWrap = container.querySelector('.carousel-dots');
 
-// 時間設定：每張停 5000ms，過渡 500ms
-const pauseDuration = 5000;
-const transitionDuration = 500;
+  const AUTOPLAY_MS = 5500;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let index = 0;
+  let timer = null;
+  let stopped = reduceMotion; // 偏好減少動態的人不自動播放
 
-// 更新幻燈片位置
-function updateSlidePosition() {
-  carouselInner.style.transform = `translateX(-${currentIndex * 100}%)`;
-}
+  slides.forEach((slide, i) => {
+    slide.setAttribute('role', 'group');
+    slide.setAttribute('aria-roledescription', '投影片');
+    slide.setAttribute('aria-label', `${i + 1} / ${slides.length}`);
+  });
 
-// 自動播放：先設定計時器
-let autoPlayInterval = setInterval(nextSlide, pauseDuration + transitionDuration);
+  const dots = slides.map((_, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'carousel-dot';
+    b.setAttribute('aria-label', `第 ${i + 1} 張`);
+    b.addEventListener('click', () => { userInteracted(); goTo(i); });
+    dotsWrap.appendChild(b);
+    return b;
+  });
 
-// 重新啟動自動輪播計時器的函式
-function resetAutoPlayTimer() {
-  clearInterval(autoPlayInterval);
-  autoPlayInterval = setInterval(nextSlide, pauseDuration + transitionDuration);
-}
-
-function nextSlide() {
-  currentIndex++;
-  carouselInner.style.transition = `transform ${transitionDuration}ms ease`;
-  updateSlidePosition();
-
-  // 若到達複製的那張（最後一張），在過渡結束後立即跳回第一張
-  if (currentIndex === slideCount - 1) {
-    setTimeout(() => {
-      carouselInner.style.transition = 'none';
-      currentIndex = 0;
-      updateSlidePosition();
-    }, transitionDuration);
+  function setActive(i) {
+    index = i;
+    dots.forEach((d, n) => d.setAttribute('aria-current', n === i ? 'true' : 'false'));
   }
-}
 
-function prevSlide() {
-  // 若在第一張，則先跳到最後一張（複製之前的幻燈片）
-  if (currentIndex === 0) {
-    carouselInner.style.transition = 'none';
-    currentIndex = actualSlideCount;
-    updateSlidePosition();
-    // 立即再切換到前一張
-    setTimeout(() => {
-      carouselInner.style.transition = `transform ${transitionDuration}ms ease`;
-      currentIndex--;
-      updateSlidePosition();
-    }, 20);
+  function targetLeft(i) {
+    const s = slides[i];
+    return s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2;
+  }
+
+  function goTo(i) {
+    const n = (i + slides.length) % slides.length; // 首尾相接
+    track.scrollTo({ left: targetLeft(n), behavior: reduceMotion ? 'auto' : 'smooth' });
+    setActive(n);
+  }
+
+  // 依捲動位置，找出最靠近中央的那一張
+  let ticking = false;
+  track.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const center = track.scrollLeft + track.clientWidth / 2;
+      let best = 0, bestDist = Infinity;
+      slides.forEach((s, i) => {
+        const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - center);
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      if (best !== index) setActive(best);
+    });
+  }, { passive: true });
+
+  // 自動播放：只要使用者碰觸、點擊、聚焦，就永久停止（符合無障礙建議）
+  function userInteracted() {
+    stopped = true;
+    clearInterval(timer);
+  }
+  function startAutoplay() {
+    clearInterval(timer);
+    if (stopped) return;
+    timer = setInterval(() => {
+      if (document.hidden || container.offsetParent === null) return; // 分頁隱藏或桌機版不顯示時略過
+      goTo(index + 1);
+    }, AUTOPLAY_MS);
+  }
+
+  prevBtn.addEventListener('click', () => { userInteracted(); goTo(index - 1); });
+  nextBtn.addEventListener('click', () => { userInteracted(); goTo(index + 1); });
+  ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach((ev) =>
+    track.addEventListener(ev, userInteracted, { passive: true }));
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); userInteracted(); goTo(index + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); userInteracted(); goTo(index - 1); }
+  });
+
+  // 只在輪播進入畫面時才自動播放
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      entry.isIntersecting ? startAutoplay() : clearInterval(timer);
+    }, { threshold: 0.4 }).observe(container);
   } else {
-    currentIndex--;
-    carouselInner.style.transition = `transform ${transitionDuration}ms ease`;
-    updateSlidePosition();
+    startAutoplay();
   }
-}
 
-// 按鈕點擊事件：手動切換時重置自動播放計時器
-prevBtn.addEventListener('click', () => {
-  prevSlide();
-  resetAutoPlayTimer();
-});
-
-nextBtn.addEventListener('click', () => {
-  nextSlide();
-  resetAutoPlayTimer();
-});
-
-// 手勢滑動支援（觸控事件）
-let touchStartX = 0;
-let touchEndX = 0;
-
-carouselInner.addEventListener('touchstart', (e) => {
-  clearInterval(autoPlayInterval);
-  touchStartX = e.changedTouches[0].screenX;
-});
-
-carouselInner.addEventListener('touchend', (e) => {
-  touchEndX = e.changedTouches[0].screenX;
-  handleSwipeGesture();
-  resetAutoPlayTimer();
-});
-
-function handleSwipeGesture() {
-  const swipeThreshold = 50; // 設定最小滑動距離
-  if (touchEndX < touchStartX - swipeThreshold) {
-    // 向左滑：下一張
-    nextSlide();
-  }
-  if (touchEndX > touchStartX + swipeThreshold) {
-    // 向右滑：上一張
-    prevSlide();
-  }
-}
+  window.addEventListener('resize', () => goTo(index), { passive: true });
+  setActive(0);
+})();

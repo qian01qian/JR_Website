@@ -238,3 +238,6 @@ header, footer {
 @media screen and (min-width: 1400px) {
 
 }
+
+/* 原本是 h1 的預設樣式，改為 p 後維持外觀 */
+.footer_company { font-size: 2em; font-weight: bold; margin-block: 0.67em; }

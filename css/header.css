@@ -426,3 +426,26 @@
    
   }
   
+
+/* ───────────────────────────────────────────────
+   桌機／平板版（≥768px）：讓所有頁面的 Header 與首頁一致
+   首頁有全域 reset、Arial 字型與隨寬度變化的字級，其他頁面沒有，
+   這裡把同樣的設定限定在 .header 內（specificity 為 0，不會蓋掉上面的樣式）。
+   手機漢堡選單（≤767px）不在此範圍，維持原樣。
+   ─────────────────────────────────────────────── */
+@media screen and (min-width: 768px) {
+  :where(.header, .header *, .header *::before, .header *::after) {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  .header {
+    font-family: Arial, sans-serif;
+    line-height: normal;
+    white-space: nowrap;
+    font-size: 16px;
+  }
+}
+@media screen and (min-width: 1024px) and (max-width: 1199px) { .header { font-size: 18px; } }
+@media screen and (min-width: 1200px) and (max-width: 1399px) { .header { font-size: 20px; } }
+@media screen and (min-width: 1400px) { .header { font-size: 22px; } }

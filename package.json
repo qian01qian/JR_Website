@@ -4,13 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "sharp": "^0.33.2",
-    "vite": "^5.0.12",
-    "vite-plugin-imagemin": "^0.6.1"
+    "build": "node build.mjs",
+    "dev": "node build.mjs && python3 -m http.server 8080 -d dist"
   }
 }

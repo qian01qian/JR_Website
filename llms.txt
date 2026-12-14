@@ -1,0 +1,20 @@
+# 晢瑞實業有限公司
+
+> 位於桃園市平鎮區的電子代工廠，專業提供DIP插件、組裝、測試、包裝、維修與手焊加工，通過ISO 9001認證。產品涵蓋頭戴式耳機、監視器、觸控螢幕、路由器與交換機、硬碟抽取盒、道路警示器等。
+
+- 一廠地址：桃園市平鎮區天津街203巷20號
+- 二廠地址：桃園市平鎮區天津街215-217號
+- 電話：03-403-0015
+- 電子郵件：jherueijr@gmail.com
+- LINE：https://line.me/ti/p/yyI5TP5N4m
+
+## 主要頁面
+- [首頁](https://www.jr-company.com.tw/): 公司服務總覽
+- [關於晢瑞](https://www.jr-company.com.tw/about_us.html): 公司簡介
+- [經營理念](https://www.jr-company.com.tw/promise.html): 經營理念
+- [生產產品系列](https://www.jr-company.com.tw/product.html): 代工產品類別
+- [生產流程](https://www.jr-company.com.tw/sop.html): 標準作業流程
+- [生產設備](https://www.jr-company.com.tw/equiment.html): 設備介紹
+- [廠區環境](https://www.jr-company.com.tw/env.html): 廠區實景
+- [產品保全及保險](https://www.jr-company.com.tw/security.html): 保全與保險
+- [聯絡方式](https://www.jr-company.com.tw/contact.html): 聯絡我們
